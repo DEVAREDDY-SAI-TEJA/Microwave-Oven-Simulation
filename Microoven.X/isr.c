@@ -1,6 +1,8 @@
 #include <xc.h>
 
 extern unsigned char sec, min;
+extern unsigned char pre_heat;
+
 
 void __interrupt() isr(void)
 {
@@ -20,6 +22,9 @@ void __interrupt() isr(void)
                     sec=60;
                 }
                 
+            }
+            if(pre_heat > 0){
+                pre_heat--;
             }
         }
         

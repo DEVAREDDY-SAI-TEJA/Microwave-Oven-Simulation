@@ -1908,11 +1908,13 @@ void clcd_print(const char *str, unsigned char addr);
 void clear_screen(void);
 # 7 "main.c" 2
 # 1 "./micro_oven.h" 1
-# 29 "./micro_oven.h"
+# 33 "./micro_oven.h"
 void display_power_screen(void);
 void display_modes(void);
 void set_time(unsigned key, unsigned char reset_flag);
 void display_time(void);
+void set_temp(unsigned char key, unsigned char reset_flag);
+void heat_food(void);
 # 8 "main.c" 2
 # 1 "./matrix_keypad.h" 1
 # 28 "./matrix_keypad.h"
@@ -1929,6 +1931,8 @@ void init_timer2(void);
 
 #pragma config WDTE = OFF
 unsigned char screen_flag = 0x10;
+extern unsigned char sec, min;
+
 
 static void init_config(void) {
     init_clcd();
@@ -1959,10 +1963,12 @@ void main(void) {
             }
             else if(key == 2){
                 screen_flag = 0x40;
+                reset_flag = 0x31;
                 clear_screen();
             }
             else if(key == 3){
                 screen_flag = 0x50;
+                reset_flag = 0x31;
                 clear_screen();
             }
             else if(key == 4){
@@ -1970,6 +1976,35 @@ void main(void) {
                 clear_screen();
             }
         }
+
+        else if(screen_flag == 0x70){
+            if (key == 4){
+                sec = sec + 30;
+                if((sec > 59)){
+                    min++;
+                    sec= sec - 60;
+                }
+            }
+
+            if (key == 5){
+                screen_flag = 0x80;
+            }
+            else if(key == 6){
+                screen_flag = 0x90;
+            }
+        }
+            else if(screen_flag == 0x80){
+                if(key == 4){
+
+                    TMR2ON = 1;
+                    RC2 = 1;
+                    screen_flag = 0x70;
+
+                }
+
+
+            }
+
 
 
 
@@ -1992,13 +2027,28 @@ void main(void) {
 
                         display_time();
                         break;
+            case 0x40 :
+                set_time(key, reset_flag);
+                break;
+            case 0x50 :
 
+                        set_temp(key, reset_flag);
+                        break;
+            case 0x60 :
+                heat_food();
+                break;
 
-
-
-
-
-
+            case 0x80 :
+                        TMR2ON = 0;
+                        RC2 = 0;
+                        break;
+            case 0x90:
+                        TMR2ON =0;
+                        RC2 = 0;
+                        clear_screen();
+                        screen_flag = 0x20;
+                        break;
+# 140 "main.c"
         }
         reset_flag= 0xFF;
     }

@@ -1,4 +1,4 @@
-/* 
+ /* 
  * File:   micro_oven.h
  * Author: stuart
  *
@@ -21,16 +21,21 @@
 #define START_MODE          0x60
 #define DISPLAY_TIME        0x70
 
-#define MICRO_RESET_FLAG    0x31
+#define RESET_FLAG    0x31
 #define RESET_NOTHING       0xFF
+
+#define PAUSE               0x80
+#define STOP                0x90
+
 
 
 
 void display_power_screen(void);
 void display_modes(void);
-void set_time(unsigned key, unsigned char reset_flag);
+void set_time(unsigned  key, unsigned char reset_flag);
 void display_time(void);
-
+void set_temp(unsigned char key, unsigned char reset_flag);
+void heat_food(void);
 
 
 #ifdef	__cplusplus

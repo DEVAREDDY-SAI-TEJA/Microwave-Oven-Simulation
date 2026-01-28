@@ -1904,11 +1904,13 @@ void clcd_print(const char *str, unsigned char addr);
 void clear_screen(void);
 # 3 "micro_oven.c" 2
 # 1 "./micro_oven.h" 1
-# 29 "./micro_oven.h"
+# 33 "./micro_oven.h"
 void display_power_screen(void);
 void display_modes(void);
 void set_time(unsigned key, unsigned char reset_flag);
 void display_time(void);
+void set_temp(unsigned char key, unsigned char reset_flag);
+void heat_food(void);
 # 4 "micro_oven.c" 2
 # 1 "./matrix_keypad.h" 1
 # 28 "./matrix_keypad.h"
@@ -1918,7 +1920,10 @@ void init_matrix_keypad(void);
 
 
 unsigned char min, sec;
+unsigned int temp;
 extern unsigned char screen_flag;
+extern unsigned char reset_flag;
+unsigned char pre_heat;
 
 
 void display_power_screen(void){
@@ -1946,96 +1951,205 @@ void display_modes(void){
 }
 
 
-void set_time(unsigned key, unsigned char reset_flag) {
-    static unsigned char blink_pos = 0;
-    static unsigned char key_count = 0;
-    static unsigned int delay = 0;
-    static unsigned char display_blank = 0;
-
-    if (reset_flag == 0x31) {
-        sec = 0;
+void set_time(unsigned key, unsigned char reset_flag){
+    static unsigned char blink_pos =0;
+    static unsigned char key_count=0;
+    static unsigned char delay, display_blank;
+    if (reset_flag == 0x31){
+        sec =0;
         min = 0;
+        key = 0;
         key_count = 0;
         blink_pos = 0;
-        clear_screen();
     }
 
     clcd_print("SET TIME <mm:ss>", (0x80 + 0));
-    clcd_print("TIME:", (0xC0 + 0));
-    clcd_print(":", (0xC0 + 7));
+    clcd_print("TIME:",(0xC0 + 0));
+    clcd_print(":",(0xC0 + 7));
+
+
     clcd_print("*:CLEAR #:ENTER", (0xD0 + 0));
 
-    if (key != '*' && key != '#' && key != 0xFF) {
-        if (key_count < 2) {
-            sec = (sec % 10) * 10 + key;
+
+
+
+
+    if(key != '*' && key != '#' && key != 0xFF){
+        key_count++;
+        if(key_count <= 3)
+        {
+            sec= sec*10+key;
             blink_pos = 0;
-        } else if (key_count < 4) {
-            min = (min % 10) * 10 + key;
+        }
+        else if(key_count <= 5){
+            min = min * 10 + key;
             blink_pos = 1;
         }
-        key_count++;
-    } else if (key == '*') {
-        sec = 0;
-        min = 0;
-        key_count = 0;
-    } else if (key == '#') {
-        clear_screen();
-        RC2 = 1;
-        TMR2ON = 1;
-        screen_flag = 0x70;
-        return;
     }
 
-    if (delay++ == 15) {
+
+
+    else if ( key == '*'){
+        if(blink_pos == 0){
+            sec = 0;
+            key_count = 0;
+        }
+        else if (blink_pos == 1){
+            min = 0;
+            key_count =2;
+        }
+    }
+    else if(key == '#'){
+        clear_screen();
+
+        RC2 = 1;
+
+        TMR2ON = 1;
+
+        screen_flag = 0x70;
+
+    }
+
+
+    if(delay++ == 5){
+        delay = 0;
+                display_blank = !display_blank;
+    }
+
+    if(display_blank){
+        if(blink_pos ==0){
+            clcd_putch(' ',(0xC0 + 8));
+            clcd_putch(' ',(0xC0 + 9));
+
+    }
+        else{
+            clcd_putch(' ',(0xC0 + 5));
+            clcd_putch(' ',(0xC0 + 6));
+
+        }
+    }
+    else{
+        clcd_putch(sec/ 10 + '0', (0xC0 + 8));
+        clcd_putch(sec% 10 + '0', (0xC0 + 9));
+
+        clcd_putch(min/ 10 + '0', (0xC0 + 5));
+        clcd_putch(min% 10 + '0', (0xC0 + 6));
+    }
+}
+
+
+void set_temp(unsigned char key, unsigned char reset_flag){
+    static unsigned char key_count=0;
+    static unsigned char delay, display_blank, blink_pos;
+    if (reset_flag == 0x31){
+        temp = 0;
+        key = 0;
+        key_count = 0;
+        blink_pos = 0;
+    }
+    if(delay++ == 5){
         delay = 0;
         display_blank = !display_blank;
     }
 
-    if (display_blank) {
-        if (blink_pos == 0) {
-            clcd_putch(' ', (0xC0 + 8));
-            clcd_putch(' ', (0xC0 + 9));
-        } else {
-            clcd_putch(' ', (0xC0 + 5));
-            clcd_putch(' ', (0xC0 + 6));
+    clcd_print("SET Temp <*C>", (0x80 + 0));
+    clcd_print("TEMP:",(0xC0 + 0));
+    clcd_print("*:CLEAR #:ENTER", (0xD0 + 0));
+
+
+    if(key != '*' && key != '#' && key != 0xFF){
+        key_count++;
+        if(key_count <= 4)
+        {
+            temp= temp*10+key;
         }
-    } else {
-        clcd_putch(sec / 10 + '0', (0xC0 + 8));
-        clcd_putch(sec % 10 + '0', (0xC0 + 9));
-        clcd_putch(min / 10 + '0', (0xC0 + 5));
-        clcd_putch(min % 10 + '0', (0xC0 + 6));
+
     }
+
+
+    else if ( key == '*'){
+        temp =0;
+        key_count=0;
+        }
+
+
+    else if(key == '#'){
+        if(temp>180){
+            temp = 180;
+        }
+        clear_screen();
+
+        pre_heat = 60;
+        TMR2ON = 1;
+        clcd_print("Pre-Heating",(0x80 + 3));
+        clcd_print("Time Remain:",(0x90 + 0));
+        clcd_putch('s', (0x90 + 15));
+
+        while(pre_heat){
+
+            clcd_putch((pre_heat /10)% 10 + '0', (0x90 + 13));
+            clcd_putch((pre_heat % 10) + '0', (0x90 + 14));
+
+        }
+        TMR2ON = 0;
+        clear_screen();
+        screen_flag = 0x30;
+    }
+
+
+    if(display_blank){
+        clcd_putch(' ',(0xC0 + 7));
+        clcd_putch(' ',(0xC0 + 8));
+        clcd_putch(' ',(0xC0 + 9));
+    }
+    else{
+        clcd_putch(temp/ 100 + '0', (0xC0 + 7));
+        clcd_putch((temp/10)% 10 + '0', (0xC0 + 8));
+        clcd_putch((temp% 10) + '0', (0xC0 + 9));
+
+    }
+
+
 }
 
-void display_time(void) {
 
+
+void display_time(void){
 
     clcd_print("TIME = ", (0x80 + 1));
-    clcd_putch(min / 10 + '0', (0x80 + 8));
-    clcd_putch(min % 10 + '0', (0x80 + 9));
-    clcd_putch(':', (0x80 + 10));
-    clcd_putch(sec / 10 + '0', (0x80 + 11));
-    clcd_putch(sec % 10 + '0', (0x80 + 12));
+    clcd_putch(min/ 10 + '0', (0x80 + 8));
+    clcd_putch(min% 10 + '0', (0x80 + 9));
+
+    clcd_print(":",(0x80 + 10));
+
+    clcd_putch(sec/ 10 + '0', (0x80 + 11));
+    clcd_putch(sec% 10 + '0', (0x80 + 12));
 
     clcd_print("4.START/RESUME", (0xC0 + 1));
     clcd_print("5.PAUSE       ", (0x90 + 1));
     clcd_print("6.STOP        ", (0xD0 + 1));
 
-    if (min == 0 && sec == 0) {
+    if (min == 0 && sec ==0){
+
         TMR2ON = 0;
-        RC2 = 0;
+        RC2 =0;
         clear_screen();
-        clcd_print("   TIME UP!!    ", (0xC0 + 0));
-        clcd_print("ENJOY YOUR MEAL!", (0x90 + 0));
-
-
-
-        PORTC = PORTC | 0x08;
-        _delay((unsigned long)((2000)*(20000000/4000.0)));
-        PORTC = PORTC & ~0x08;
-
-
+        clcd_print("    TIME UP!    ", (0x80 + 0));
+        clcd_print("ENJOY YOUR MEAL!", (0xC0 + 0));
+        _delay((unsigned long)((5000)*(20000000/4000.0)));
         clear_screen();
+
         screen_flag = 0x20;
+
     }
+
+
+}
+
+void heat_food(void){
+    sec = 30;
+    min = 0;
+    TMR2ON = 1;
+    RC2 = 1;
+    screen_flag = 0x70;
 }

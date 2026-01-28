@@ -12,6 +12,8 @@
 
 #pragma config WDTE = OFF        // Watchdog Timer Enable bit (WDT disabled)
 unsigned char screen_flag = POWER_SCREEN;
+extern unsigned char sec, min;
+
 
 static void init_config(void) {
     init_clcd();
@@ -38,14 +40,16 @@ void main(void) {
                 clcd_print("power = 900w", LINE2(2));
                 __delay_ms(3000);
                 clear_screen();
-                reset_flag = MICRO_RESET_FLAG;
+                reset_flag = RESET_FLAG;
             }
             else if(key == 2){
                 screen_flag = GRILL_MODE;
+                reset_flag = RESET_FLAG;
                 clear_screen();
             }
             else if(key == 3){
                 screen_flag = CONVECTION_MODE;
+                reset_flag = RESET_FLAG;
                 clear_screen();
             }
             else if(key == 4){
@@ -53,6 +57,35 @@ void main(void) {
                 clear_screen();               
             }
         }
+        
+        else if(screen_flag == DISPLAY_TIME){
+            if (key == 4){
+                sec = sec + 30;
+                if((sec > 59)){
+                    min++;
+                    sec= sec - 60;
+                }
+            }
+           
+            if (key == 5){
+                screen_flag = PAUSE;
+            }
+            else if(key == 6){
+                screen_flag = STOP;
+            }
+        }
+            else if(screen_flag == PAUSE){
+                if(key == 4){
+                    
+                    TMR2ON = 1;
+                    FAN = ON;
+                    screen_flag = DISPLAY_TIME;
+                    
+                }
+                
+                
+            }
+        
         
         
         
@@ -75,6 +108,28 @@ void main(void) {
             
                         display_time();
                         break;
+            case GRILL_MODE : 
+                set_time(key, reset_flag);
+                break;
+            case CONVECTION_MODE : 
+                        // set temp and time and display time
+                        set_temp(key, reset_flag);
+                        break;
+            case START_MODE :
+                heat_food();
+                break;
+                        
+            case  PAUSE : 
+                        TMR2ON = 0;
+                        FAN = OFF;
+                        break;
+            case STOP: 
+                        TMR2ON =0;
+                        FAN = OFF;
+                        clear_screen();
+                        screen_flag = MENU_SCREEN;
+                        break;
+
         
         
         

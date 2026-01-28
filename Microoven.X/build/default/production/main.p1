@@ -31,18 +31,34 @@ Version 4.0 HI-TECH Software Intermediate Code
 "20 C:\Program Files\Microchip\xc8\v3.10\pic\include/builtins.h
 [v __delay `JF164 ~T0 @X0 0 e ]
 [p i __delay ]
-"29 ./micro_oven.h
-[; ;./micro_oven.h: 29: void display_power_screen(void);
+"15 main.c
+[; ;main.c: 15:     screen_flag = 0x10;
+[v _sec `uc ~T0 @X0 0 e ]
+[v _min `uc ~T0 @X0 0 e ]
+"2906 C:/Program Files/Microchip/MPLABX/v6.25/packs/Microchip/PIC16Fxxx_DFP/1.6.156/xc8\pic\include\proc/pic16f877a.h
+[; ;C:/Program Files/Microchip/MPLABX/v6.25/packs/Microchip/PIC16Fxxx_DFP/1.6.156/xc8\pic\include\proc/pic16f877a.h: 2906: extern volatile __bit TMR2ON __attribute__((address(0x92)));
+[v _TMR2ON `Vb ~T0 @X0 0 e@146 ]
+"2714
+[; ;C:/Program Files/Microchip/MPLABX/v6.25/packs/Microchip/PIC16Fxxx_DFP/1.6.156/xc8\pic\include\proc/pic16f877a.h: 2714: extern volatile __bit RC2 __attribute__((address(0x3A)));
+[v _RC2 `Vb ~T0 @X0 0 e@58 ]
+"33 ./micro_oven.h
+[; ;./micro_oven.h: 33: void display_power_screen(void);
 [v _display_power_screen `(v ~T0 @X0 0 ef ]
-"30
-[; ;./micro_oven.h: 30: void display_modes(void);
+"34
+[; ;./micro_oven.h: 34: void display_modes(void);
 [v _display_modes `(v ~T0 @X0 0 ef ]
-"31
-[; ;./micro_oven.h: 31: void set_time(unsigned key, unsigned char reset_flag);
+"35
+[; ;./micro_oven.h: 35: void set_time(unsigned key, unsigned char reset_flag);
 [v _set_time `(v ~T0 @X0 0 ef2`ui`uc ]
-"32
-[; ;./micro_oven.h: 32: void display_time(void);
+"36
+[; ;./micro_oven.h: 36: void display_time(void);
 [v _display_time `(v ~T0 @X0 0 ef ]
+"37
+[; ;./micro_oven.h: 37: void set_temp(unsigned char key, unsigned char reset_flag);
+[v _set_temp `(v ~T0 @X0 0 ef2`uc`uc ]
+"38
+[; ;./micro_oven.h: 38: void heat_food(void);
+[v _heat_food `(v ~T0 @X0 0 ef ]
 "54 C:/Program Files/Microchip/MPLABX/v6.25/packs/Microchip/PIC16Fxxx_DFP/1.6.156/xc8\pic\include\proc/pic16f877a.h
 [; ;C:/Program Files/Microchip/MPLABX/v6.25/packs/Microchip/PIC16Fxxx_DFP/1.6.156/xc8\pic\include\proc/pic16f877a.h: 54: __asm("INDF equ 00h");
 [; <" INDF equ 00h ;# ">
@@ -224,212 +240,358 @@ Version 4.0 HI-TECH Software Intermediate Code
 [; ;C:/Program Files/Microchip/MPLABX/v6.25/packs/Microchip/PIC16Fxxx_DFP/1.6.156/xc8\pic\include\proc/pic16f877a.h: 2363: __asm("EECON2 equ 018Dh");
 [; <" EECON2 equ 018Dh ;# ">
 "13 main.c
-[; ;main.c: 13:     screen_flag = 0x10;
+[; ;main.c: 13: void main(void) {
 [p x WDTE  =  OFF         ]
 "14
-[; ;main.c: 14:     unsigned char key;
+[; ;main.c: 14:     init_config();
 [v _screen_flag `uc ~T0 @X0 1 e ]
 [i _screen_flag
 -> -> 16 `i `uc
 ]
-"16
-[; ;main.c: 16:     while (1) {
+"18
+[; ;main.c: 18:     while (1) {
 [v _init_config `(v ~T0 @X0 1 sf ]
 {
 [e :U _init_config ]
 [f ]
-"17
-[; ;main.c: 17: 
-[e ( _init_clcd ..  ]
-"18
-[; ;main.c: 18:         key = read_matrix_keypad(1);
-[e ( _init_matrix_keypad ..  ]
 "19
-[; ;main.c: 19:         if(screen_flag == 0x20){
-[e ( _init_timer2 ..  ]
+[; ;main.c: 19: 
+[e ( _init_clcd ..  ]
+"20
+[; ;main.c: 20:         key = read_matrix_keypad(1);
+[e ( _init_matrix_keypad ..  ]
 "21
-[; ;main.c: 21:                 screen_flag = 0x30;
-[e = _TRISC2 -> -> 0 `i `b ]
-"22
-[; ;main.c: 22:                 clear_screen();
-[e = _PEIE -> -> 1 `i `b ]
+[; ;main.c: 21:         if(screen_flag == 0x20){
+[e ( _init_timer2 ..  ]
 "23
-[; ;main.c: 23:                 clcd_print("power = 900w", (0xC0 + 2));
-[e = _GIE -> -> 1 `i `b ]
+[; ;main.c: 23:                 screen_flag = 0x30;
+[e = _TRISC2 -> -> 0 `i `b ]
 "24
-[; ;main.c: 24:                 _delay((unsigned long)((3000)*(20000000/4000.0)));
+[; ;main.c: 24:                 clear_screen();
+[e = _PEIE -> -> 1 `i `b ]
+"25
+[; ;main.c: 25:                 clcd_print("power = 900w", (0xC0 + 2));
+[e = _GIE -> -> 1 `i `b ]
+"26
+[; ;main.c: 26:                 _delay((unsigned long)((3000)*(20000000/4000.0)));
 [e :UE 99 ]
 }
 [v $root$_main `(v ~T0 @X0 0 e ]
-"26
-[; ;main.c: 26:                 reset_flag = 0x31;
+"28
+[; ;main.c: 28:                 reset_flag = 0x31;
 [v _main `(v ~T0 @X0 1 ef ]
 {
 [e :U _main ]
 [f ]
-"27
-[; ;main.c: 27:             }
-[e ( _init_config ..  ]
-"28
-[; ;main.c: 28:             else if(key == 2){
-[e = _screen_flag -> -> 16 `i `uc ]
 "29
-[; ;main.c: 29:                 screen_flag = 0x40;
-[v _key `uc ~T0 @X0 1 a ]
+[; ;main.c: 29:             }
+[e ( _init_config ..  ]
 "30
-[; ;main.c: 30:                 clear_screen();
-[v _reset_flag `uc ~T0 @X0 1 a ]
+[; ;main.c: 30:             else if(key == 2){
+[e = _screen_flag -> -> 16 `i `uc ]
 "31
-[; ;main.c: 31:             }
+[; ;main.c: 31:                 screen_flag = 0x40;
+[v _key `uc ~T0 @X0 1 a ]
+"32
+[; ;main.c: 32:                 reset_flag = 0x31;
+[v _reset_flag `uc ~T0 @X0 1 a ]
+"33
+[; ;main.c: 33:                 clear_screen();
 [e :U 102 ]
 {
-"33
-[; ;main.c: 33:                 screen_flag = 0x50;
+"35
+[; ;main.c: 35:             else if(key == 3){
 [e = _key ( _read_matrix_keypad (1 -> -> 1 `i `uc ]
-"34
-[; ;main.c: 34:                 clear_screen();
+"36
+[; ;main.c: 36:                 screen_flag = 0x50;
 [e $ ! == -> _screen_flag `i -> 32 `i 104  ]
 {
-"35
-[; ;main.c: 35:             }
+"37
+[; ;main.c: 37:                 reset_flag = 0x31;
 [e $ ! == -> _key `i -> 1 `i 105  ]
 {
-"36
-[; ;main.c: 36:             else if(key == 4){
-[e = _screen_flag -> -> 48 `i `uc ]
-"37
-[; ;main.c: 37:                 screen_flag = 0x60;
-[e ( _clear_screen ..  ]
 "38
 [; ;main.c: 38:                 clear_screen();
-[e ( _clcd_print (2 , :s 1C -> + -> 192 `i -> 2 `i `uc ]
+[e = _screen_flag -> -> 48 `i `uc ]
 "39
 [; ;main.c: 39:             }
-[e ( __delay (1 -> * -> -> 3000 `i `d / -> -> 20000000 `l `d .4000.0 `ul ]
-"40
-[; ;main.c: 40:         }
 [e ( _clear_screen ..  ]
+"40
+[; ;main.c: 40:             else if(key == 4){
+[e ( _clcd_print (2 , :s 1C -> + -> 192 `i -> 2 `i `uc ]
 "41
-[; ;main.c: 41: 
-[e = _reset_flag -> -> 49 `i `uc ]
+[; ;main.c: 41:                 screen_flag = 0x60;
+[e ( __delay (1 -> * -> -> 3000 `i `d / -> -> 20000000 `l `d .4000.0 `ul ]
 "42
-[; ;main.c: 42: 
+[; ;main.c: 42:                 clear_screen();
+[e ( _clear_screen ..  ]
+"43
+[; ;main.c: 43:             }
+[e = _reset_flag -> -> 49 `i `uc ]
+"44
+[; ;main.c: 44:         }
 }
 [e $U 106  ]
-"43
-[; ;main.c: 43: 
+"45
+[; ;main.c: 45: 
 [e :U 105 ]
 [e $ ! == -> _key `i -> 2 `i 107  ]
 {
-"44
-[; ;main.c: 44:         switch(screen_flag){
-[e = _screen_flag -> -> 64 `i `uc ]
-"45
-[; ;main.c: 45: 
-[e ( _clear_screen ..  ]
 "46
-[; ;main.c: 46: 
+[; ;main.c: 46:         else if(screen_flag == 0x70){
+[e = _screen_flag -> -> 64 `i `uc ]
+"47
+[; ;main.c: 47:             if (key == 4){
+[e = _reset_flag -> -> 49 `i `uc ]
+"48
+[; ;main.c: 48:                 sec = sec + 30;
+[e ( _clear_screen ..  ]
+"49
+[; ;main.c: 49:                 if((sec > 59)){
 }
 [e $U 108  ]
-"47
-[; ;main.c: 47: 
+"50
+[; ;main.c: 50:                     min++;
 [e :U 107 ]
 [e $ ! == -> _key `i -> 3 `i 109  ]
 {
-"48
-[; ;main.c: 48:         case 0x10:
+"51
+[; ;main.c: 51:                     sec= sec - 60;
 [e = _screen_flag -> -> 80 `i `uc ]
-"49
-[; ;main.c: 49:                        display_power_screen();
+"52
+[; ;main.c: 52:                 }
+[e = _reset_flag -> -> 49 `i `uc ]
+"53
+[; ;main.c: 53:             }
 [e ( _clear_screen ..  ]
-"50
-[; ;main.c: 50:                        clear_screen();
+"54
+[; ;main.c: 54: 
 }
 [e $U 110  ]
-"51
-[; ;main.c: 51:                        screen_flag = 0x20;
+"55
+[; ;main.c: 55:             if (key == 5){
 [e :U 109 ]
 [e $ ! == -> _key `i -> 4 `i 111  ]
 {
-"52
-[; ;main.c: 52:                        break;
+"56
+[; ;main.c: 56:                 screen_flag = 0x80;
 [e = _screen_flag -> -> 96 `i `uc ]
-"53
-[; ;main.c: 53:         case 0x20 :
+"57
+[; ;main.c: 57:             }
 [e ( _clear_screen ..  ]
-"54
-[; ;main.c: 54:                         display_modes();
+"58
+[; ;main.c: 58:             else if(key == 6){
 }
 [e :U 111 ]
 [e :U 110 ]
 [e :U 108 ]
 [e :U 106 ]
-"55
-[; ;main.c: 55:                         break;
-}
-[e :U 104 ]
 "59
-[; ;main.c: 59:         case 0x70 :
-[e $U 113  ]
+[; ;main.c: 59:                 screen_flag = 0x90;
+}
+[e $U 112  ]
+"61
+[; ;main.c: 61:         }
+[e :U 104 ]
+[e $ ! == -> _screen_flag `i -> 112 `i 113  ]
+{
+"62
+[; ;main.c: 62:             else if(screen_flag == 0x80){
+[e $ ! == -> _key `i -> 4 `i 114  ]
 {
 "63
-[; ;main.c: 63: 
-[e :U 114 ]
+[; ;main.c: 63:                 if(key == 4){
+[e = _sec -> + -> _sec `i -> 30 `i `uc ]
 "64
 [; ;main.c: 64: 
-[e ( _display_power_screen ..  ]
+[e $ ! > -> _sec `i -> 59 `i 115  ]
+{
 "65
-[; ;main.c: 65: 
-[e ( _clear_screen ..  ]
+[; ;main.c: 65:                     TMR2ON = 1;
+[e ++ _min -> -> 1 `i `uc ]
 "66
-[; ;main.c: 66: 
-[e = _screen_flag -> -> 32 `i `uc ]
+[; ;main.c: 66:                     RC2 = 1;
+[e = _sec -> - -> _sec `i -> 60 `i `uc ]
 "67
-[; ;main.c: 67: 
-[e $U 112  ]
+[; ;main.c: 67:                     screen_flag = 0x70;
+}
+[e :U 115 ]
 "68
 [; ;main.c: 68: 
-[e :U 115 ]
-"69
-[; ;main.c: 69: 
-[e ( _display_modes ..  ]
+}
+[e :U 114 ]
 "70
-[; ;main.c: 70:         }
-[e $U 112  ]
+[; ;main.c: 70: 
+[e $ ! == -> _key `i -> 5 `i 116  ]
+{
 "71
-[; ;main.c: 71:         reset_flag= 0xFF;
-[e :U 116 ]
+[; ;main.c: 71: 
+[e = _screen_flag -> -> 128 `i `uc ]
 "72
-[; ;main.c: 72:     }
-[e ( _set_time (2 , -> _key `ui _reset_flag ]
+[; ;main.c: 72:             }
+}
+[e $U 117  ]
 "73
 [; ;main.c: 73: 
-[e $U 112  ]
+[e :U 116 ]
+[e $ ! == -> _key `i -> 6 `i 118  ]
+{
 "74
-[; ;main.c: 74: }
+[; ;main.c: 74: 
+[e = _screen_flag -> -> 144 `i `uc ]
+"75
+[; ;main.c: 75: 
+}
+[e :U 118 ]
 [e :U 117 ]
 "76
-[e ( _display_time ..  ]
-"77
-[e $U 112  ]
-"85
+[; ;main.c: 76: 
 }
-[e $U 112  ]
+[e $U 119  ]
+"77
+[; ;main.c: 77:         switch(screen_flag){
 [e :U 113 ]
-[e [\ _screen_flag , $ -> 16 `i 114
- , $ -> 32 `i 115
- , $ -> 48 `i 116
- , $ -> 112 `i 117
- 112 ]
-[e :U 112 ]
-"86
-[e = _reset_flag -> -> 255 `i `uc ]
+[e $ ! == -> _screen_flag `i -> 128 `i 120  ]
+{
+"78
+[; ;main.c: 78: 
+[e $ ! == -> _key `i -> 4 `i 121  ]
+{
+"80
+[; ;main.c: 80: 
+[e = _TMR2ON -> -> 1 `i `b ]
+"81
+[; ;main.c: 81:         case 0x10:
+[e = _RC2 -> -> 1 `i `b ]
+"82
+[; ;main.c: 82:                        display_power_screen();
+[e = _screen_flag -> -> 112 `i `uc ]
+"84
+[; ;main.c: 84:                        screen_flag = 0x20;
+}
+[e :U 121 ]
 "87
+[; ;main.c: 87:                         display_modes();
+}
+[e :U 120 ]
+[e :U 119 ]
+[e :U 112 ]
+"92
+[; ;main.c: 92:         case 0x70 :
+[e $U 123  ]
+{
+"96
+[; ;main.c: 96:             case 0x40 :
+[e :U 124 ]
+"97
+[; ;main.c: 97:                 set_time(key, reset_flag);
+[e ( _display_power_screen ..  ]
+"98
+[; ;main.c: 98:                 break;
+[e ( _clear_screen ..  ]
+"99
+[; ;main.c: 99:             case 0x50 :
+[e = _screen_flag -> -> 32 `i `uc ]
+"100
+[; ;main.c: 100: 
+[e $U 122  ]
+"101
+[; ;main.c: 101:                         set_temp(key, reset_flag);
+[e :U 125 ]
+"102
+[; ;main.c: 102:                         break;
+[e ( _display_modes ..  ]
+"103
+[; ;main.c: 103:             case 0x60 :
+[e $U 122  ]
+"104
+[; ;main.c: 104:                 heat_food();
+[e :U 126 ]
+"105
+[; ;main.c: 105:                 break;
+[e ( _set_time (2 , -> _key `ui _reset_flag ]
+"106
+[; ;main.c: 106: 
+[e $U 122  ]
+"107
+[; ;main.c: 107:             case 0x80 :
+[e :U 127 ]
+"109
+[; ;main.c: 109:                         RC2 = 0;
+[e ( _display_time ..  ]
+"110
+[; ;main.c: 110:                         break;
+[e $U 122  ]
+"111
+[; ;main.c: 111:             case 0x90:
+[e :U 128 ]
+"112
+[; ;main.c: 112:                         TMR2ON =0;
+[e ( _set_time (2 , -> _key `ui _reset_flag ]
+"113
+[; ;main.c: 113:                         RC2 = 0;
+[e $U 122  ]
+"114
+[; ;main.c: 114:                         clear_screen();
+[e :U 129 ]
+"116
+[; ;main.c: 116:                         break;
+[e ( _set_temp (2 , _key _reset_flag ]
+"117
+[e $U 122  ]
+"118
+[e :U 130 ]
+"119
+[e ( _heat_food ..  ]
+"120
+[e $U 122  ]
+"122
+[e :U 131 ]
+"123
+[e = _TMR2ON -> -> 0 `i `b ]
+"124
+[e = _RC2 -> -> 0 `i `b ]
+"125
+[e $U 122  ]
+"126
+[e :U 132 ]
+"127
+[e = _TMR2ON -> -> 0 `i `b ]
+"128
+[e = _RC2 -> -> 0 `i `b ]
+"129
+[e ( _clear_screen ..  ]
+"130
+[e = _screen_flag -> -> 32 `i `uc ]
+"131
+[e $U 122  ]
+"140
+[; ;main.c: 140:         }
+}
+[e $U 122  ]
+[e :U 123 ]
+[e [\ _screen_flag , $ -> 16 `i 124
+ , $ -> 32 `i 125
+ , $ -> 48 `i 126
+ , $ -> 112 `i 127
+ , $ -> 64 `i 128
+ , $ -> 80 `i 129
+ , $ -> 96 `i 130
+ , $ -> 128 `i 131
+ , $ -> 144 `i 132
+ 122 ]
+[e :U 122 ]
+"141
+[; ;main.c: 141:         reset_flag= 0xFF;
+[e = _reset_flag -> -> 255 `i `uc ]
+"142
+[; ;main.c: 142:     }
 }
 [e :U 101 ]
 [e $U 102  ]
 [e :U 103 ]
-"89
+"144
+[; ;main.c: 144: }
 [e :UE 100 ]
 }
 [a 1C 112 111 119 101 114 32 61 32 57 48 48 119 0 ]

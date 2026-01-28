@@ -8,6 +8,9 @@ Version 4.0 HI-TECH Software Intermediate Code
 [; ;isr.c: 3: extern unsigned char sec, min;
 [v _sec `uc ~T0 @X0 0 e ]
 [v _min `uc ~T0 @X0 0 e ]
+"4
+[; ;isr.c: 4: extern unsigned char pre_heat;
+[v _pre_heat `uc ~T0 @X0 0 e ]
 "54 C:/Program Files/Microchip/MPLABX/v6.25/packs/Microchip/PIC16Fxxx_DFP/1.6.156/xc8\pic\include\proc/pic16f877a.h
 [; ;C:/Program Files/Microchip/MPLABX/v6.25/packs/Microchip/PIC16Fxxx_DFP/1.6.156/xc8\pic\include\proc/pic16f877a.h: 54: __asm("INDF equ 00h");
 [; <" INDF equ 00h ;# ">
@@ -189,80 +192,91 @@ Version 4.0 HI-TECH Software Intermediate Code
 [; ;C:/Program Files/Microchip/MPLABX/v6.25/packs/Microchip/PIC16Fxxx_DFP/1.6.156/xc8\pic\include\proc/pic16f877a.h: 2363: __asm("EECON2 equ 018Dh");
 [; <" EECON2 equ 018Dh ;# ">
 [v $root$_isr `(v ~T0 @X0 0 e ]
-"5 isr.c
-[; ;isr.c: 5: void __attribute__((picinterrupt(("")))) isr(void)
+"7 isr.c
+[; ;isr.c: 7: void __attribute__((picinterrupt(("")))) isr(void)
 [v _isr `(v ~T1 @X0 1 ef ]
-"6
-[; ;isr.c: 6: {
+"8
+[; ;isr.c: 8: {
 {
 [e :U _isr ]
 [f ]
-"7
-[; ;isr.c: 7:     static unsigned int count = 0;
-[v F1009 `ui ~T0 @X0 1 s count ]
-[i F1009
+"9
+[; ;isr.c: 9:     static unsigned int count = 0;
+[v F1010 `ui ~T0 @X0 1 s count ]
+[i F1010
 -> -> 0 `i `ui
 ]
-"9
-[; ;isr.c: 9:     if (TMR2IF == 1)
-[e $ ! == -> _TMR2IF `i -> 1 `i 100  ]
-"10
-[; ;isr.c: 10:     {
-{
 "11
-[; ;isr.c: 11:         if (++count == 2000)
-[e $ ! == =+ F1009 -> -> 1 `i `ui -> -> 2000 `i `ui 101  ]
+[; ;isr.c: 11:     if (TMR2IF == 1)
+[e $ ! == -> _TMR2IF `i -> 1 `i 100  ]
 "12
-[; ;isr.c: 12:         {
+[; ;isr.c: 12:     {
 {
 "13
-[; ;isr.c: 13:             count = 0;
-[e = F1009 -> -> 0 `i `ui ]
+[; ;isr.c: 13:         if (++count == 2000)
+[e $ ! == =+ F1010 -> -> 1 `i `ui -> -> 2000 `i `ui 101  ]
 "14
-[; ;isr.c: 14:             if(sec>0){
-[e $ ! > -> _sec `i -> 0 `i 102  ]
+[; ;isr.c: 14:         {
 {
 "15
-[; ;isr.c: 15:                 sec--;
-[e -- _sec -> -> 1 `i `uc ]
+[; ;isr.c: 15:             count = 0;
+[e = F1010 -> -> 0 `i `ui ]
 "16
-[; ;isr.c: 16:             }
+[; ;isr.c: 16:             if(sec>0){
+[e $ ! > -> _sec `i -> 0 `i 102  ]
+{
+"17
+[; ;isr.c: 17:                 sec--;
+[e -- _sec -> -> 1 `i `uc ]
+"18
+[; ;isr.c: 18:             }
 }
 [e :U 102 ]
-"17
-[; ;isr.c: 17:             if(sec==0){
+"19
+[; ;isr.c: 19:             if(sec==0){
 [e $ ! == -> _sec `i -> 0 `i 103  ]
 {
-"18
-[; ;isr.c: 18:                 if(min>0){
+"20
+[; ;isr.c: 20:                 if(min>0){
 [e $ ! > -> _min `i -> 0 `i 104  ]
 {
-"19
-[; ;isr.c: 19:                     min--;
-[e -- _min -> -> 1 `i `uc ]
-"20
-[; ;isr.c: 20:                     sec=60;
-[e = _sec -> -> 60 `i `uc ]
 "21
-[; ;isr.c: 21:                 }
+[; ;isr.c: 21:                     min--;
+[e -- _min -> -> 1 `i `uc ]
+"22
+[; ;isr.c: 22:                     sec=60;
+[e = _sec -> -> 60 `i `uc ]
+"23
+[; ;isr.c: 23:                 }
 }
 [e :U 104 ]
-"23
-[; ;isr.c: 23:             }
+"25
+[; ;isr.c: 25:             }
 }
 [e :U 103 ]
-"24
-[; ;isr.c: 24:         }
+"26
+[; ;isr.c: 26:             if(pre_heat > 0){
+[e $ ! > -> _pre_heat `i -> 0 `i 105  ]
+{
+"27
+[; ;isr.c: 27:                 pre_heat--;
+[e -- _pre_heat -> -> 1 `i `uc ]
+"28
+[; ;isr.c: 28:             }
+}
+[e :U 105 ]
+"29
+[; ;isr.c: 29:         }
 }
 [e :U 101 ]
-"26
-[; ;isr.c: 26:         TMR2IF = 0;
+"31
+[; ;isr.c: 31:         TMR2IF = 0;
 [e = _TMR2IF -> -> 0 `i `b ]
-"28
-[; ;isr.c: 28:     }
+"33
+[; ;isr.c: 33:     }
 }
 [e :U 100 ]
-"29
-[; ;isr.c: 29: }
+"34
+[; ;isr.c: 34: }
 [e :UE 99 ]
 }

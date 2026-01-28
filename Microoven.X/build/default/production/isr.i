@@ -1898,6 +1898,8 @@ extern __bank0 __bit __timeout;
 # 2 "isr.c" 2
 
 extern unsigned char sec, min;
+extern unsigned char pre_heat;
+
 
 void __attribute__((picinterrupt(("")))) isr(void)
 {
@@ -1917,6 +1919,9 @@ void __attribute__((picinterrupt(("")))) isr(void)
                     sec=60;
                 }
 
+            }
+            if(pre_heat > 0){
+                pre_heat--;
             }
         }
 
